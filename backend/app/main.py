@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .db import init_db
+from .routers import auth
 
 # backend/data/screenshots (gitignored). Created at import time so StaticFiles can mount it.
 BACKEND_ROOT = os.path.dirname(os.path.dirname(__file__))
@@ -45,6 +46,8 @@ app.add_middleware(
 
 # Static screenshots (Phase 0: directory exists; auth middleware added later).
 app.mount("/screenshots", StaticFiles(directory=SCREENSHOTS_DIR), name="screenshots")
+
+app.include_router(auth.router)
 
 
 @app.get("/api/health")

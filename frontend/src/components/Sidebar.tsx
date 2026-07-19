@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+
+import { clearToken } from "@/lib/api";
+import { useUser } from "@/components/AuthGuard";
 
 const NAV = [
   { href: "/", label: "Home", icon: "▶" },
@@ -14,6 +17,13 @@ const NAV = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const user = useUser();
+
+  function logout() {
+    clearToken();
+    router.replace("/login");
+  }
 
   return (
     <aside className="flex h-screen w-64 shrink-0 flex-col border-r border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
@@ -47,8 +57,16 @@ export default function Sidebar() {
         })}
       </nav>
 
-      <div className="border-t border-neutral-200 px-5 py-4 text-xs text-neutral-500 dark:border-neutral-800">
-        v0.1.0 · local
+      <div className="border-t border-neutral-200 px-4 py-4 dark:border-neutral-800">
+        <p className="truncate px-1 text-xs text-neutral-500" title={user?.email}>
+          {user?.email ?? "…"}
+        </p>
+        <button
+          onClick={logout}
+          className="mt-2 w-full rounded-lg px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-neutral-200 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        >
+          ⎋ Log out
+        </button>
       </div>
     </aside>
   );
