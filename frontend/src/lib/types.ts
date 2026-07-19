@@ -50,6 +50,69 @@ export type Settings = {
   dry_run: boolean;
 };
 
+export type RunStatus =
+  | "queued"
+  | "logging_in"
+  | "searching"
+  | "reviewing"
+  | "applying"
+  | "waiting_user"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
+export type RunStats = {
+  found: number;
+  applied: number;
+  failed: number;
+  skipped: number;
+};
+
+export type EventLevel = "info" | "warn" | "error" | "action_required";
+
+export type RunEvent = {
+  id: number;
+  ts: string;
+  level: EventLevel;
+  site: string | null;
+  message: string;
+};
+
+export type Run = {
+  id: number;
+  status: RunStatus;
+  stats: RunStats | null;
+  error: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+};
+
+export type RunDetail = Run & { events: RunEvent[] };
+
+export type Internship = {
+  id: number;
+  run_id: number | null;
+  site: Site;
+  external_id: string;
+  title: string | null;
+  company: string | null;
+  url: string | null;
+  location: string | null;
+  stipend: string | null;
+  duration: string | null;
+  apply_by: string | null;
+  status: string;
+  skip_reason: string | null;
+  created_at: string;
+};
+
+export const TERMINAL_STATUSES: RunStatus[] = ["completed", "failed", "cancelled"];
+
+export function isActive(status: RunStatus | undefined): boolean {
+  return status !== undefined && !TERMINAL_STATUSES.includes(status);
+}
+
 export const SITES: { key: Site; label: string; help: string }[] = [
   { key: "internshala", label: "Internshala", help: "Email + password" },
   { key: "naukri", label: "Naukri", help: "Email + password (OTP possible)" },

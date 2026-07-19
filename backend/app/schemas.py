@@ -119,3 +119,50 @@ class SettingsOut(BaseModel):
     max_results_per_site: int
     headless: bool
     dry_run: bool
+
+
+# --- Runs & events ---
+class RunOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: str
+    stats: dict | None = None
+    error: str | None = None
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    created_at: datetime
+
+
+class RunEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    ts: datetime
+    level: str
+    site: str | None = None
+    message: str
+
+
+class RunDetail(RunOut):
+    events: list[RunEventOut] = Field(default_factory=list)
+
+
+# --- Internships ---
+class InternshipOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    run_id: int | None = None
+    site: str
+    external_id: str
+    title: str | None = None
+    company: str | None = None
+    url: str | None = None
+    location: str | None = None
+    stipend: str | None = None
+    duration: str | None = None
+    apply_by: str | None = None
+    status: str
+    skip_reason: str | None = None
+    created_at: datetime
