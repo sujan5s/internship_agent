@@ -11,7 +11,6 @@ import sys
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
-import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -20,12 +19,8 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .db import init_db
-from .routers import auth
-
-# backend/data/screenshots (gitignored). Created at import time so StaticFiles can mount it.
-BACKEND_ROOT = os.path.dirname(os.path.dirname(__file__))
-SCREENSHOTS_DIR = os.path.join(BACKEND_ROOT, "data", "screenshots")
-os.makedirs(SCREENSHOTS_DIR, exist_ok=True)
+from .routers import auth, credentials, profile, settings_router
+from .storage import SCREENSHOTS_DIR  # created at import time so StaticFiles can mount it
 
 
 @asynccontextmanager
@@ -48,6 +43,9 @@ app.add_middleware(
 app.mount("/screenshots", StaticFiles(directory=SCREENSHOTS_DIR), name="screenshots")
 
 app.include_router(auth.router)
+app.include_router(profile.router)
+app.include_router(credentials.router)
+app.include_router(settings_router.router)
 
 
 @app.get("/api/health")

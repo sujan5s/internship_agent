@@ -9,6 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
+from cryptography.fernet import Fernet, InvalidToken
 from jose import JWTError, jwt
 
 from .config import settings
@@ -46,3 +47,24 @@ def decode_access_token(token: str) -> dict | None:
         )
     except JWTError:
         return None
+
+
+# --- Fernet encryption for site credentials (§4, §10.6) ---
+def _fernet() -> Fernet:
+    key = settings.cred_encryption_key
+    if not key:
+        raise RuntimeError(
+            "CRED_ENCRYPTION_KEY is not set — run scripts/gen_keys.py and add it to .env"
+        )
+    return Fernet(key.encode("utf-8") if isinstance(key, str) else key)
+
+
+def encrypt_secret(plaintext: str) -> str:
+    return _fernet().encrypt(plaintext.encode("utf-8")).decode("utf-8")
+
+
+def decrypt_secret(token: str) -> str:
+    try:
+        return _fernet().decrypt(token.encode("utf-8")).decode("utf-8")
+    except InvalidToken as exc:
+        raise ValueError("Could not decrypt credential (wrong key or corrupt data)") from exc

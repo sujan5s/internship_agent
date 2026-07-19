@@ -34,9 +34,11 @@ export async function api<T = unknown>(
 ): Promise<T> {
   const { body, headers, ...rest } = options;
   const token = getToken();
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
 
   const finalHeaders: Record<string, string> = {
-    ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+    // Let the browser set the multipart boundary for FormData.
+    ...(body !== undefined && !isForm ? { "Content-Type": "application/json" } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...((headers as Record<string, string>) ?? {}),
   };
@@ -44,7 +46,12 @@ export async function api<T = unknown>(
   const res = await fetch(`${API_BASE}/api${path}`, {
     ...rest,
     headers: finalHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body:
+      body === undefined
+        ? undefined
+        : isForm
+          ? (body as FormData)
+          : JSON.stringify(body),
   });
 
   if (!res.ok) {
